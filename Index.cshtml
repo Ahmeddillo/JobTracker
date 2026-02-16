@@ -1,0 +1,143 @@
+﻿@model IEnumerable<JobTracker.Models.JobApplication>
+@using JobTracker.Enums
+@{
+    ViewData["Title"] = "Job/Internship Applications";
+}
+
+<div class="container mt-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>
+            <i class="fas fa-briefcase me-2"></i>@ViewData["Title"]
+        </h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Application
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            No applications yet. <a asp-action="Create" class="alert-link">Add your first application!</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>@Html.DisplayNameFor(m => m.CompanyName)</th>
+                        <th>@Html.DisplayNameFor(m => m.Position)</th>
+                        <th>@Html.DisplayNameFor(m => m.AppliedDate)</th>
+                        <th>@Html.DisplayNameFor(m => m.Status)</th>
+                        <th>@Html.DisplayNameFor(m => m.Notes)</th>
+                        <th style="width: 150px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.CompanyName</strong>
+                            </td>
+                            <td>@item.Position</td>
+                            <td>
+                                @item.AppliedDate.ToString("dd MMM yyyy")
+                                <small class="text-muted d-block">
+                                    (@((DateTime.Now - item.AppliedDate).Days) days ago)
+                                </small>
+                            </td>
+                            <td>
+                                @{
+                                    string badgeClass = item.Status switch
+                                    {
+                                        ApplicationStatus.Applied => "badge bg-secondary",
+                                        ApplicationStatus.Interview => "badge bg-warning",
+                                        ApplicationStatus.Rejected => "badge bg-danger",
+                                        ApplicationStatus.Offer => "badge bg-success",
+                                        _ => "badge bg-light"
+                                    };
+
+                                    string statusText = item.Status switch
+                                    {
+                                        ApplicationStatus.Applied => "📝 Applied",
+                                        ApplicationStatus.Interview => "🤝 Interview",
+                                        ApplicationStatus.Rejected => "❌ Rejected",
+                                        ApplicationStatus.Offer => "🎉 Offer",
+                                        _ => item.Status.ToString()
+                                    };
+                                }
+                                <span class="@badgeClass">@statusText</span>
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Notes))
+                                {
+                                    <span class="text-truncate d-inline-block" style="max-width: 150px;"
+                                          title="@item.Notes">
+                                        @(item.Notes.Length > 30 ? item.Notes.Substring(0, 30) + "..." : item.Notes)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@item.Id"
+                                   class="btn btn-warning btn-sm w-100">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary Statistics -->
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Applications</h5>
+                        <h2>@Model.Count()</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Offers</h5>
+                        <h2>@Model.Count(x => x.Status == ApplicationStatus.Offer)</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Interviews</h5>
+                        <h2>@Model.Count(x => x.Status == ApplicationStatus.Interview)</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-danger mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Rejected</h5>
+                        <h2>@Model.Count(x => x.Status == ApplicationStatus.Rejected)</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
